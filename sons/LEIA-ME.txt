@@ -1,0 +1,3 @@
+Jogue aqui os arquivos de som da soundboard (.mp3, .wav, .ogg).
+Eles viram botoes na aba "Sons & Loki" do deck.
+Dica: um arquivo com "alerta" no nome (ex.: alerta.mp3) vira o som do botao "Testar alerta".
