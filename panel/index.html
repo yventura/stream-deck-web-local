@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0a">
+<title>Deck Web</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ PAREAMENTO ============ -->
+<div id="pair-screen" hidden>
+  <div class="card pair-card">
+    <div style="font-size:2rem">🎛️</div>
+    <h1>Deck Web — parear este aparelho</h1>
+    <p>Digite o código de 6 dígitos que está aparecendo na tela do seu PC
+       (na janela do agente ou na página de pareamento). O código vale 5 minutos
+       e serve uma vez só — depois, este aparelho reconecta sozinho.</p>
+    <input id="pair-name" type="text" placeholder="Nome deste aparelho — ex.: iPhone" autocomplete="off">
+    <input id="pair-code" class="code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+    <div class="pair-error" id="pair-error"></div>
+    <button class="btn-dark" id="pair-btn">Parear</button>
+    <p style="font-size:.78rem">Só funciona na mesma rede Wi-Fi do PC, com o agente rodando.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ BARRA DE STATUS ============ -->
+  <header class="card status">
+    <div class="status-left">
+      <img class="caos-icon" src="caos.png" alt="Caos" width="32" height="32">
+      <span class="dot" id="conn-dot"></span>
+      <span class="status-title" id="conn-text">OBS + Streamlabs · conectando…</span>
+      <span class="chip real">AGENTE LOCAL</span>
+      <div class="mode-switch" role="group" aria-label="Modo do deck">
+        <button id="mode-full" aria-pressed="true">Completo</button>
+        <button id="mode-compact" aria-pressed="false">Compacto</button>
+      </div>
+      <span class="mode-hint">compacto entra sozinho ao ficar ao vivo</span>
+    </div>
+    <div class="livebox">
+      <button class="btn-dark" id="session-config-btn">Configurar</button>
+      <span class="badge offline" id="badge-offline">OFFLINE</span>
+      <span class="badge live" id="badge-live" hidden><i></i>AO VIVO</span>
+      <span class="timer" id="live-timer">00:00:00</span>
+    </div>
+  </header>
+
+  <!-- ============ CONFIGURAÇÃO (sessões e controles) ============ -->
+  <section class="card config-card" id="config-card" hidden>
+    <div class="sessions-head">
+      <h2>Configuração</h2>
+    </div>
+    <div class="session-chips" id="session-chips"></div>
+    <div class="session-editor" id="session-editor">
+      <div id="session-controls"></div>
+      <div class="session-manage">
+        <input type="text" id="new-session-name" placeholder="Nome da nova sessão">
+        <div class="editor-btns">
+          <button class="btn-text" id="session-new">+ Nova</button>
+          <button class="btn-text" id="session-dup">Duplicar</button>
+          <button class="btn-text danger" id="session-del">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODO COMPLETO ============ -->
+  <main id="full-mode">
+    <div class="col-left">
+      <section class="card monitor" data-ctl="monitor">
+        <div class="screen-frame">
+          <div class="screen" id="screen">
+            <div class="alertpop" id="alertpop">🔔 Novo seguidor! <small>bem-vindo ao Caos</small></div>
+            <div class="clipflash" id="clipflash">✂ CLIPE MARCADO</div>
+            <div class="live-dot" id="screen-livedot" hidden><i></i>AO VIVO</div>
+            <div class="scene-name" id="screen-scene">—</div>
+            <div class="scene-sub" id="screen-sub">aguardando o OBS…</div>
+            <div class="scene-tag" id="screen-tag">CENA · —</div>
+          </div>
+          <div class="monitor-foot"><span>SAÍDA · PROGRAMA</span><span id="monitor-scene">Cena: —</span></div>
+        </div>
+      </section>
+
+      <section class="card audio" data-ctl="audio-meters">
+        <h3>ÁUDIO DA LIVE</h3>
+        <div id="audio-rows"></div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card twitch-config" id="twitch-config">
+        <div class="twitch-head">
+          <h3>Live na Twitch</h3>
+          <span class="pill" id="twitch-pill">…</span>
+        </div>
+        <label class="twitch-field"><span>Título</span>
+          <input type="text" id="twitch-titulo" maxlength="140" placeholder="Título da live" autocomplete="off">
+        </label>
+        <label class="twitch-field"><span>Categoria</span>
+          <input type="text" id="twitch-categoria" placeholder="Ex.: Just Chatting" autocomplete="off">
+        </label>
+        <div class="twitch-sugestoes" id="twitch-sugestoes" hidden></div>
+        <p class="twitch-note" id="twitch-note" hidden>Twitch não conectada — ver TUTORIAL (config.json do PC).</p>
+        <button class="btn-dark" id="twitch-salvar">Salvar na Twitch</button>
+        <p class="twitch-status" id="twitch-status" hidden></p>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="live" aria-selected="true">Controle da live</button>
+        <button role="tab" data-tab="sounds" aria-selected="false" id="tab-btn-sounds">Sons</button>
+        <button role="tab" data-tab="spotify" aria-selected="false" id="tab-btn-spotify" data-ctl="spotify">Spotify</button>
+      </nav>
+
+      <section id="tab-live" class="tabpane">
+        <div class="grid" id="grid-live"></div>
+      </section>
+
+      <section id="tab-sounds" class="tabpane" hidden>
+        <div class="grid" id="grid-sounds"></div>
+      </section>
+
+      <section id="tab-spotify" class="tabpane" data-ctl="spotify" hidden>
+        <div class="spotify-card">
+          <div class="kicker"><i id="sp-dot"></i>SPOTIFY · SEU PC · <span id="sp-status">verificando…</span></div>
+          <h3 id="sp-title">Seu Spotify no PC</h3>
+          <div class="artist" id="sp-artist">Direto no seu Spotify — o que você ouve no PC</div>
+        </div>
+        <div class="sp-transport" id="grid-spotify"></div>
+        <div class="sp-extra" id="grid-spotify-extra"></div>
+        <div class="spotify-vol">
+          <span>Volume</span>
+          <input type="range" id="sp-volume" min="0" max="100" value="60">
+          <output id="sp-volume-out">60%</output>
+        </div>
+        <div class="playlists" id="playlists-box">
+          <div class="pl-head">
+            <h4>Playlists</h4>
+            <button class="btn-text" id="playlists-escolher">Escolher playlists</button>
+          </div>
+          <div class="grid playlist-grid" id="grid-playlists"></div>
+          <p class="spotify-note" id="playlists-empty" hidden>Nenhuma playlist disponível — conecte o Spotify pela API (passo 8 do TUTORIAL) ou cadastre playlists no config.json do PC.</p>
+          <div id="playlist-picker" hidden>
+            <p class="spotify-note">São muitas playlists: marque só as que você quer ver na grade. A escolha fica salva neste aparelho e volta igual quando reabrir o deck.</p>
+            <div class="pl-tools">
+              <input type="search" id="pl-search" placeholder="Pesquisar playlist pelo nome…" autocomplete="off">
+              <button class="btn-text" id="pl-desmarcar">Desmarcar todas</button>
+            </div>
+            <div id="playlist-picker-list"></div>
+          </div>
+        </div>
+        <div class="pl-view" id="pl-view" hidden>
+          <div class="pl-view-head">
+            <button class="btn-back" id="pl-voltar">← Playlists</button>
+            <h4 id="pl-view-titulo">Playlist</h4>
+          </div>
+          <button class="btn-dark pl-play" id="pl-tocar">▶ Tocar playlist</button>
+          <div id="pl-tracks"></div>
+        </div>
+        <p class="spotify-note">Com a conta do Spotify <b>conectada pela API</b> (passo 8 do TUTORIAL), tocar numa playlist mostra as músicas aqui mesmo e o play vai direto pro seu PC — <b>sem abrir a janela do Spotify</b> na sua frente, e o "tocando agora" funciona até com ele na bandeja. Sem a API conectada, vale o controle local: teclas de mídia e a janela do app (a playlist abre no Spotify do PC).</p>
+      </section>
+
+      <div class="feedback"><span class="check">✓</span><div><span id="feedback-text">Deck pronto.</span><span class="cmd" id="feedback-cmd"></span></div></div>
+      <p class="note">Versão real: este painel fala com o agente rodando no seu PC, e o agente comanda o OBS (cenas, live, microfone, câmera e a fonte do Discord), o Spotify local e a soundboard. O áudio do Discord começa <b>bloqueado</b> a cada conexão — a live só ouve seu colega quando você liberar.</p>
+    </div>
+  </main>
+
+  <!-- ============ MODO COMPACTO ============ -->
+  <section class="card" id="compact-mode" hidden>
+    <div class="compact-head">
+      <span class="pill-live" id="compact-pill">AO VIVO · MODO COMPACTO</span>
+      <span class="spacer"></span>
+      <button class="btn-back" id="back-full">← Painel completo</button>
+    </div>
+    <p class="compact-note">Só o essencial pra comandar a live — sem o monitor e sem as páginas de configuração.</p>
+    <div class="grid" id="grid-compact"></div>
+    <div class="compact-audio" data-ctl="audio-meters" style="margin-top:14px">
+      <div id="compact-audio-rows"></div>
+    </div>
+    <div class="minibtns" id="compact-minis"></div>
+  </section>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

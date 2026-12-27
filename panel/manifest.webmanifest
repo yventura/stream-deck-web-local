@@ -1,0 +1,1 @@
+{"background_color":"#0a0d0a","description":"Painel estilo Stream Deck: comanda OBS, Spotify local, Discord e o Loki Bot pela rede local.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"Deck Web","orientation":"portrait","scope":"/","short_name":"Deck Web","start_url":"/","theme_color":"#0a0d0a"}
