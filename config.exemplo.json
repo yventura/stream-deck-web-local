@@ -1,0 +1,40 @@
+{
+  "endereco_painel": "",
+  "fontes": {
+    "alertas": "",
+    "camera": "",
+    "discord": "Bate Papo",
+    "microfone": ""
+  },
+  "obs": {
+    "host": "127.0.0.1",
+    "porta": 4455,
+    "senha": ""
+  },
+  "playlists": [
+    {
+      "nome": "Exemplo — Playlist de treino",
+      "uri": "spotify:playlist:0000000000000000000000"
+    },
+    {
+      "nome": "Exemplo — Playlist de foco",
+      "uri": "spotify:playlist:1111111111111111111111"
+    }
+  ],
+  "porta": 8765,
+  "sons_pasta": "sons",
+  "twitch": {
+    "broadcaster_id": "",
+    "client_id": "",
+    "login": "",
+    "token": ""
+  },
+  "spotify": {
+    "client_id": "",
+    "client_secret": "",
+    "access_token": "",
+    "refresh_token": "",
+    "expira_em": 0,
+    "redirect_uri": ""
+  }
+}
