@@ -1,0 +1,18 @@
+# Segredos e estado local — NUNCA versionar
+config.json
+aparelhos.json
+twitch_estado.json
+
+# Notas internas de entrega (contêm dados da rede local)
+NOTAS.md
+
+# Python
+__pycache__/
+*.pyc
+
+
+
+
+
+
+
